@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ماشین‌حساب ظرفیت سرمایشی مورد نیاز</title>
+
+  <style>
+    body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="number"],
+        select {
+            width: calc(100% - 20px);
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 25px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e9f7ef;
+            border-left: 5px solid #28a745;
+            border-radius: 5px;
+            font-size: 1.1em;
+            color: #333;
+        }
+        #result strong {
+            color: #1a6d32;
+        }
+  </style>
+
+  
+</head>
+<body>
+  <div class="container">
+        <h1>ماشین‌حساب ظرفیت سرمایشی مورد نیاز</h1>
+        <form id="heatLoadForm">
+            <div class="form-group">
+                <label for="length">طول فضا (متر):</label>
+                <input type="number" id="length" placeholder="مثال: 5" min="0" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label for="width">عرض فضا (متر):</label>
+                <input type="number" id="width" placeholder="مثال: 4" min="0" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label for="height">ارتفاع فضا (متر):</label>
+                <input type="number" id="height" placeholder="مثال: 3" min="0" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label for="occupants">تعداد افراد:</label>
+                <input type="number" id="occupants" placeholder="مثال: 3" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="equipmentPower">توان تجهیزات الکتریکی (وات):</label>
+                <input type="number" id="equipmentPower" placeholder="مثال: 500" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="windowArea">مساحت پنجره‌ها (متر مربع):</label>
+                <input type="number" id="windowArea" placeholder="مثال: 2" min="0" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label for="orientation">جهت‌گیری اصلی پنجره:</label>
+                <select id="orientation" required>
+                    <option value="شمالی">شمالی</option>
+                    <option value="جنوبی">جنوبی</option>
+                    <option value="شرقی">شرقی</option>
+                    <option value="غربی">غربی</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="insulation">نوع عایق‌بندی:</label>
+                <select id="insulation" required>
+                    <option value="ضعیف">ضعیف</option>
+                    <option value="متوسط">متوسط</option>
+                    <option value="خوب">خوب</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="indoorTemp">دمای مطلوب داخلی (°C):</label>
+                <input type="number" id="indoorTemp" placeholder="مثال: 24" min="18" max="30" required>
+            </div>
+            <div class="form-group">
+                <label for="outdoorTemp">دمای خارجی منطقه (°C):</label>
+                <input type="number" id="outdoorTemp" placeholder="مثال: 35" min="0" required>
+            </div>
+            <button type="submit">محاسبه ظرفیت</button>
+        </form>
+        <div id="result" style="display:none;">
+            <h2>نتیجه:</h2>
+            <p>ظرفیت سرمایشی مورد نیاز: <strong><span id="capacityBTU"></span> BTU/hr</strong></p>
+            <p>معادل: <strong><span id="capacityTon"></span> تن تبرید</strong></p>
+        </div>
+    </div>
+
+  <script>
+    document.getElementById('heatLoadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const occupants = parseInt(document.getElementById('occupants').value);
+            const equipmentPower = parseFloat(document.getElementById('equipmentPower').value);
+            const windowArea = parseFloat(document.getElementById('windowArea').value);
+            const orientation = document.getElementById('orientation').value;
+            const insulation = document.getElementById('insulation').value;
+            const indoorTemp = parseFloat(document.getElementById('indoorTemp').value);
+            const outdoorTemp = parseFloat(document.getElementById('outdoorTemp').value);
+
+            // Simplified heat load calculation factors (these are illustrative and need to be refined for accuracy)
+            const area = length * width;
+            let areaFactor = 30; // BTU/hr per sq ft for average conditions
+            if (insulation === 'ضعیف') areaFactor = 40;
+            if (insulation === 'خوب') areaFactor = 25;
+
+            const occupantLoad = occupants * 400; // BTU/hr per person
+            const equipmentLoad = equipmentPower * 3.41; // Watts to BTU/hr
+            
+            let windowLoadFactor = 50; // BTU/hr per sq ft for average windows
+            if (orientation === 'جنوبی' || orientation === 'غربی') windowLoadFactor = 80; // Higher for sun exposure
+            
+            const temperatureDifferenceFactor = (outdoorTemp - indoorTemp) * 10; // Simple temp difference impact
+
+            // Convert sq meters to sq feet for calculation if areaFactor is per sq ft
+            const areaSqFt = area * 10.764; // 1 sq meter = 10.764 sq feet
+            const windowAreaSqFt = windowArea * 10.764;
+
+            let totalHeatLoadBTU = (areaSqFt * areaFactor) + occupantLoad + equipmentLoad + (windowAreaSqFt * windowLoadFactor) + (temperatureDifferenceFactor * areaSqFt / 10);
+            
+            // Add a safety factor
+            totalHeatLoadBTU *= 1.1; 
+
+            const totalHeatLoadTon = totalHeatLoadBTU / 12000; // 1 Ton = 12000 BTU/hr
+
+            document.getElementById('capacityBTU').textContent = totalHeatLoadBTU.toFixed(0);
+            document.getElementById('capacityTon').textContent = totalHeatLoadTon.toFixed(2);
+            document.getElementById('result').style.display = 'block';
+        });
+  </script>
+</body>
+</html>
